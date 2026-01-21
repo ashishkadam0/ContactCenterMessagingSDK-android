@@ -114,9 +114,9 @@ tasks.named("preBuild") {
 // Dependencies for your pure Android application.
 dependencies {
     implementation(files("libs/OmnichannelChatSDK.aar"))
-    //implementation(files("libs/ContactCenterMessagingWidget.aar"))
+    implementation(files("libs/ContactCenterMessagingWidget.aar"))
     implementation(libs.react.android)
-    implementation("com.microsoft.lcwsdk:ContactCenterMessagingWidget:1.1.22")
+    //implementation("com.microsoft.lcwsdk:ContactCenterMessagingWidget:1.1.22")
     implementation(libs.jsc.android)
     // Google Flexbox Layout
     implementation(libs.flexbox)

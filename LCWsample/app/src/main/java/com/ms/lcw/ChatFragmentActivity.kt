@@ -136,10 +136,8 @@ class ChatFragmentActivity : AppCompatActivity() {
         override fun onNewMessageReceived(message: GetMessageResponse?) {}
         override fun onError(error: ErrorResponse?) {}
         override fun onPreChatSurveyDisplayed() {}
-        override fun onPostChatSurveyDisplayed(isExternalLink: Boolean) {}
+        override fun onPostChatSurveyDisplayed() {}
         override fun onChatRestored() {}
-        override fun onHeaderUtilityClicked() {}
-        override fun onBotSignInAuth(content: String) {}
     }
 
     private fun setDefaultConfig() {

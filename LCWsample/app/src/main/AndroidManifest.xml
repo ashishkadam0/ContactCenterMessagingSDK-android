@@ -15,7 +15,11 @@
         tools:replace="android:allowBackup,android:roundIcon"
         tools:targetApi="31">
         <activity
-            android:name=".ChatFragmentActivity"
+            android:name=".ChatTransparentActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme"/>
+        <activity
+            android:name=".ChatActivity"
             android:exported="true"
             android:theme="@style/AppTheme"
             android:windowSoftInputMode="adjustResize">

@@ -3,6 +3,7 @@ package com.ms.lcw
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -37,6 +38,7 @@ import com.ms.lcw.script.ScriptAttributeExtractor
 
 class ChatActivity : AppCompatActivity() {
 
+    private val enableFragment: Boolean = true
     private lateinit var etOrgId: EditText
     private lateinit var etWidgetId: EditText
     private lateinit var etUrl: EditText
@@ -139,7 +141,7 @@ class ChatActivity : AppCompatActivity() {
 
         with(LiveChatMessaging.getInstance()) {
             // Development phase
-             initialize(this@ChatActivity, lcwOmniChannelConfigBuilder, authToken, "test")
+            initialize(this@ChatActivity, lcwOmniChannelConfigBuilder, authToken, "test")
             // Production Live
             // initialize(this@ChatActivity, lcwOmniChannelConfigBuilder, authToken, "prod")
             fcmToken = utility.getFCMToken(this@ChatActivity, "fcmtoken")
@@ -164,89 +166,87 @@ class ChatActivity : AppCompatActivity() {
     }
 
     fun launchChat(view: View?) {
-        val omnichannelConfig = extract(etScript.text.toString()) ?: run {
-            etScript.setText("")
-            OmnichannelConfig(
-                orgId = etOrgId.text.toString(),
-                orgUrl = etUrl.text.toString(),
-                widgetId = etWidgetId.text.toString()
-            )
-        }
+        if (enableFragment) {
+            startActivity(Intent(this, ChatTransparentActivity::class.java))
+        } else {
+            val omnichannelConfig = extract(etScript.text.toString()) ?: run {
+                etScript.setText("")
+                OmnichannelConfig(
+                    orgId = etOrgId.text.toString(),
+                    orgUrl = etUrl.text.toString(),
+                    widgetId = etWidgetId.text.toString()
+                )
+            }
+            val authToken = etAuth.text.toString()
 
-        val authToken = etAuth.text.toString()
+            utility.storeItem(this, "OC", omnichannelConfig)
+            utility.storeAuth(this, "OCAuth", authToken)
 
-        utility.storeItem(this, "OC", omnichannelConfig)
-        utility.storeAuth(this, "OCAuth", authToken)
+            LiveChatMessaging.getInstance().apply {
+                launchLcwBrandedMessaging(this@ChatActivity)
 
-        LiveChatMessaging.getInstance().apply {
-            launchLcwBrandedMessaging(this@ChatActivity)
-            setLCWMessagingDelegate(object : LCWMessagingDelegate {
-                override fun onChatMinimizeButtonClick() {
-                    isMinimised = true
-                    btnText.text = if (isChatInProgress) "Restore" else "Let's Chat"
-                }
+                LiveChatMessaging.getInstance()
+                    .setLCWMessagingDelegate(object : LCWMessagingDelegate {
+                        override fun onChatMinimizeButtonClick() {
+                            isMinimised = true
+                            btnText.text = if (isChatInProgress) "Restore" else "Let's Chat"
+                        }
 
-                override fun onChatCloseButtonClicked() {
-                    Log.d(TAG, "onChatCloseButtonClicked")
-                }
+                        override fun onChatCloseButtonClicked() {
+                            Log.d(TAG, "onChatCloseButtonClicked")
+                        }
 
-                override fun onViewDisplayed() {
-                    Log.d(TAG, "onViewDisplayed")
-                }
+                        override fun onViewDisplayed() {
+                            Log.d(TAG, "onViewDisplayed")
+                        }
 
-                override fun onChatInitiated() {
-                    Log.d(TAG, "onChatInitiated")
-                }
+                        override fun onChatInitiated() {
+                            Log.d(TAG, "onChatInitiated")
+                        }
 
-                override fun onCustomerChatEnded() {
-                    Log.d(TAG, "onCustomerChatEnded")
-                }
+                        override fun onCustomerChatEnded() {
+                            Log.d(TAG, "onCustomerChatEnded")
+                        }
 
-                override fun onAgentChatEnded() {
-                    Log.d(TAG, "onAgentChatEnded")
-                }
+                        override fun onAgentChatEnded() {
+                            Log.d(TAG, "onAgentChatEnded")
+                        }
 
-                override fun onAgentAssigned(content: String) {
-                    Log.d(TAG, "onAgentAssigned-$content")
-                }
+                        override fun onAgentAssigned(content: String) {
+                            Log.d(TAG, "onAgentAssigned-$content")
+                        }
 
-                override fun onLinkClicked(link: String) {
-                    Log.d(TAG, "onLinkClicked-$link")
-                }
+                        override fun onLinkClicked(link: String) {
+                            Log.d(TAG, "onLinkClicked-$link")
+                        }
 
-                override fun onNewCustomerMessage(message: ChatSDKMessage) {
-                    Log.d(TAG, "onNewMessageSent-${message.content}")
-                }
+                        override fun onNewCustomerMessage(message: ChatSDKMessage) {
+                            Log.d(TAG, "onNewMessageSent-${message.content}")
+                        }
 
-                override fun onNewMessageReceived(message: GetMessageResponse?) {
-                    Log.d(TAG, "onNewMessageReceived-$message")
-                }
+                        override fun onNewMessageReceived(message: GetMessageResponse?) {
+                            Log.d(TAG, "onNewMessageReceived-$message")
+                        }
 
-                override fun onError(error: ErrorResponse?) {
-                    Log.d(TAG, "onError-${error?.errorMessage}")
-                }
+                        override fun onError(error: ErrorResponse?) {
+                            Log.d(TAG, "onError-${error?.errorMessage}")
+                        }
 
-                override fun onPreChatSurveyDisplayed() {
-                    Log.d(TAG, "onPreChatSurveyDisplayed")
-                }
+                        override fun onPreChatSurveyDisplayed() {
+                            Log.d(TAG, "onPreChatSurveyDisplayed")
+                        }
 
-                override fun onPostChatSurveyDisplayed(isExternalLink: Boolean) {
-                    TODO("Not yet implemented")
-                }
+                        override fun onPostChatSurveyDisplayed() {
+                            TODO("Not yet implemented")
+                        }
 
 
-                override fun onChatRestored() {
-                    Log.d(TAG, "onChatRestored")
-                }
+                        override fun onChatRestored() {
+                            Log.d(TAG, "onChatRestored")
+                        }
 
-                override fun onHeaderUtilityClicked() {
-                    TODO("Not yet implemented")
-                }
-
-                override fun onBotSignInAuth(content: String) {
-                    TODO("Not yet implemented")
-                }
-            })
+                    })
+            }
         }
     }
 
@@ -268,14 +268,18 @@ class ChatActivity : AppCompatActivity() {
                                 else -> R.color.lcw_colorPreChatActionButtonDestructive
                             }
 
-                            btnText.text = if (state == ConversationStateEnum.Active.key) "Restore Chat" else "Let's Chat"
+                            btnText.text =
+                                if (state == ConversationStateEnum.Active.key) "Restore Chat" else "Let's Chat"
                             btnText.setTextColor(ContextCompat.getColor(this, textRes))
                         }
 
                         is ApiResult.Error -> {
                             btnText.text = "Let's Chat"
                             btnText.setTextColor(
-                                ContextCompat.getColor(this, R.color.lcw_colorPreChatActionButtonDestructive)
+                                ContextCompat.getColor(
+                                    this,
+                                    R.color.lcw_colorPreChatActionButtonDestructive
+                                )
                             )
                         }
                     }
